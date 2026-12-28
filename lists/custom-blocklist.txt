@@ -1,0 +1,46 @@
+! Title: Home Pulse — Curated Smart-TV & IoT Telemetry Blocklist
+! Description: Community-friendly AdGuard Home custom blocklist curated alongside HaGeZi Multi LIGHT. Blocks noisy smart-TV ACR beacons, appliance telemetry, and common ad-measurement hosts while keeping banking, UPI, streaming, and everyday apps working.
+! Homepage: https://najariya.github.io/home-pulse-public/
+! Repository: https://github.com/Najariya/home-pulse-public
+! License: MIT
+! Syntax: AdGuard Home / AdBlock (||domain^)
+!
+! How to subscribe in AdGuard Home:
+!   Filters -> DNS blocklists -> Add blocklist -> Add a custom list
+!   URL: https://raw.githubusercontent.com/Najariya/home-pulse-public/main/lists/custom-blocklist.txt
+
+! --- Smart TV ACR & Telemetry ---
+||smetrics.samsung.com^
+||log-ingestion.samsungcloudsolution.com^
+||samsungacr.com^
+||ngfts.lge.com^
+||lgsmartad.com^
+||metrics.roku.com^
+||scribe.logs.roku.com^
+||log-ingestion.tiktokv.com^
+
+! --- Mobile & Desktop Telemetry / Ad Measurement ---
+||app-measurement.com^
+||events.data.microsoft.com^
+||telemetry.nvidia.com^
+||tracking.miui.com^
+||metrics.icloud.com^
+||pixel.facebook.com^
+||an.facebook.com^
+||ads.linkedin.com^
+||snap.licdn.com^
+||tr.snapchat.com^
+||ct.pinterest.com^
+||ads-api.twitter.com^
+
+! --- Ad Networks & Attribution SDKs ---
+||doubleclick.net^
+||googlesyndication.com^
+||pagead2.googlesyndication.com^
+||amazon-adsystem.com^
+||casalemedia.com^
+||amplitude.com^
+||mixpanel.com^
+||branch.io^
+||adjust.com^
+||appsflyer.com^

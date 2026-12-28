@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home Pulse — Self-Hosted Home Network Monitor &amp; AdGuard DNS Shield</title>
+  <meta name="description" content="Self-hosted home network monitor, visual hardware topology map, and AdGuard Home DNS shield with a Hardware OLED Pixel UI and HaGeZi Multi LIGHT blocklist browser.">
+  <style>
+    :root {
+      --canvas: #f4f2ec;
+      --surface: #fcfbf8;
+      --ink: #171715;
+      --ink-2: #4a4944;
+      --border: #dcd8ce;
+      --oled-bg: #111417;
+      --oled-bezel: #272b30;
+      --oled-ink: #f1f4f0;
+      --oled-muted: #98a2ad;
+      --oled-ok: #5ce68a;
+      --oled-blk: #ff5e1a;
+      --oled-warn: #ffb340;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+    .oled {
+      background: var(--oled-bg);
+      color: var(--oled-ink);
+      border: 2px solid var(--oled-bezel);
+      border-radius: 10px;
+      padding: 28px 28px 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+    }
+    .oled::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 4px 4px;
+      pointer-events: none;
+    }
+    .oled > * { position: relative; z-index: 1; }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--oled-ok);
+    }
+    h1 {
+      margin: 10px 0 10px;
+      font-size: clamp(28px, 4.2vw, 42px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .lead { color: var(--oled-muted); max-width: 700px; font-size: 16px; margin: 0 0 22px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--oled-ink);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn.primary { background: var(--oled-ink); color: #111417; border-color: var(--oled-ink); }
+    .btn.primary:hover { background: #ffffff; }
+    .gauges {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .gauge-k { font-family: var(--mono); font-size: 11px; color: var(--oled-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .gauge-v { font-family: var(--mono); font-size: 22px; font-weight: 700; margin-top: 3px; }
+    .ok { color: var(--oled-ok); }
+    .blk { color: var(--oled-blk); }
+    .warn { color: var(--oled-warn); }
+    section.block { margin-top: 36px; }
+    h2 { font-size: 22px; margin: 0 0 8px; letter-spacing: -0.015em; }
+    p.sub { color: var(--ink-2); margin: 0 0 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; font-size: 14px; color: var(--ink-2); }
+    .shot-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    figure.shot {
+      margin: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    figure.shot img { display: block; width: 100%; height: auto; }
+    figure.shot figcaption {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--ink-2);
+      border-top: 1px solid var(--border);
+    }
+    pre {
+      background: var(--oled-bg);
+      color: var(--oled-ink);
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--ink-2);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: var(--ink); font-weight: 600; text-decoration: none; }
+    @media (max-width: 820px) {
+      .gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="oled">
+      <div class="eyebrow">Open-Source Self-Hosted Network Monitor // MIT License</div>
+      <h1>Home Pulse</h1>
+      <p class="lead">
+        A calm, Hardware OLED Pixel dashboard for monitoring always-on home hardware, mapping your physical &amp; Wi-Fi topology, and steering AdGuard Home + HaGeZi Multi LIGHT (100,900+ rules) without cloud lock-in.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/Najariya/home-pulse-public">View on GitHub</a>
+        <a class="btn" href="https://raw.githubusercontent.com/Najariya/home-pulse-public/main/lists/custom-blocklist.txt">Subscribeable AdGuard Blocklist</a>
+        <a class="btn" href="https://naveenagrawal.in/labs/home-security">Read the Build Story</a>
+      </div>
+      <div class="gauges">
+        <div>
+          <div class="gauge-k">DNS Filter</div>
+          <div class="gauge-v ok">100,900+</div>
+          <div class="gauge-k">HaGeZi Multi LIGHT rules</div>
+        </div>
+        <div>
+          <div class="gauge-k">Architecture</div>
+          <div class="gauge-v">100% Local</div>
+          <div class="gauge-k">SQLite WAL + Outbound Probes</div>
+        </div>
+        <div>
+          <div class="gauge-k">Family Safety</div>
+          <div class="gauge-v blk">403 Isolated</div>
+          <div class="gauge-k">Read-only port hides DNS logs</div>
+        </div>
+        <div>
+          <div class="gauge-k">Try Now</div>
+          <div class="gauge-v warn">--mode demo</div>
+          <div class="gauge-k">Zero real data required</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="block">
+      <h2>What Makes It Different</h2>
+      <p class="sub">Built for real households — parents' homes included — where reliability and clarity beat noisy security dashboards.</p>
+      <div class="grid-3">
+        <article class="card">
+          <h3>Tesla-Style OLED Cockpit &amp; Visual Topology</h3>
+          <p>See homes online, core infrastructure, and a live recursive hardware map (WAN &rarr; ONT &rarr; Router/Mesh &rarr; Switch &rarr; Cameras) at a glance, while routine advisories stay calmly tucked away.</p>
+        </article>
+        <article class="card">
+          <h3>Complete DNS Explorer &amp; 15-Day Proof</h3>
+          <p>Scroll every allowed, blocked, and malware lookup across your household, inspect per-device queries, export CSV, and verify 15-day blocking effectiveness so you know protection is actually working.</p>
+        </article>
+        <article class="card">
+          <h3>HaGeZi Browser &amp; Custom Rules Sync</h3>
+          <p>Search all 100,900+ HaGeZi Multi LIGHT rules locally, test any domain instantly, and add custom block/allow overrides that sync cleanly to AdGuard Home without overwriting your existing rules.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Interface Preview (100% Synthetic Demo Data)</h2>
+      <p class="sub">Every screenshot below was captured from <code>home-pulse run --mode demo</code> with fabricated devices and domains.</p>
+      <div class="shot-grid">
+        <figure class="shot">
+          <img src="assets/home-oled-cockpit.png" alt="Home Pulse Tesla-style Hardware OLED Cockpit">
+          <figcaption><strong>Home OLED Cockpit:</strong> Macro WAN &rarr; DNS Shield &rarr; Homes &amp; Fleet schematic, 4 telemetry gauges, household summary cards, and priority-separated Action Inbox.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/devices-oled-fleet.png" alt="Home Pulse Devices OLED Fleet Telemetry Strip">
+          <figcaption><strong>Devices Fleet Telemetry:</strong> Clickable Online / Offline / Asleep / Needs Review gauges, proportional pixel health bar, and 24h uptime strips.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/dns-oled-explorer.png" alt="Home Pulse AdGuard DNS OLED Console and Complete Explorer">
+          <figcaption><strong>AdGuard DNS OLED Console:</strong> 24h &amp; 15-day pixel sparklines, IST live ticker, L1/L2/Pause hardware controls, complete scrollable DNS explorer, and HaGeZi Multi LIGHT browser.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Subscribe to Our Curated AdGuard Blocklist</h2>
+      <p class="sub">In AdGuard Home &rarr; <strong>Filters</strong> &rarr; <strong>DNS blocklists</strong> &rarr; <strong>Add custom list</strong>, paste this URL alongside HaGeZi Multi LIGHT:</p>
+      <pre>https://raw.githubusercontent.com/Najariya/home-pulse-public/main/lists/custom-blocklist.txt</pre>
+    </section>
+
+    <section class="block">
+      <h2>Run the Interactive Demo Locally</h2>
+      <pre>git clone https://github.com/Najariya/home-pulse-public.git
+cd home-pulse-public
+uv sync
+uv run home-pulse run --mode demo --host 127.0.0.1 --port 8790</pre>
+    </section>
+
+    <footer>
+      <span>Built by <a href="https://naveenagrawal.in">Naveen Agrawal</a> &middot; MIT License</span>
+      <span><a href="https://github.com/Najariya/home-pulse-public">GitHub Repo</a> &middot; <a href="https://naveenagrawal.in/labs/home-security">Labs Write-up</a></span>
+    </footer>
+  </main>
+</body>
+</html>

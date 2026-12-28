@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Probe token - Home Pulse{% if demo %} (demo){% endif %}</title>
+<script src="/static/theme.js?v={{ ASSET_VERSION }}"></script>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={{ ASSET_VERSION }}">
+<link rel="stylesheet" href="/static/styles.css?v={{ ASSET_VERSION }}">
+</head>
+<body>
+<main class="page page-narrow">
+  <section class="group-panel">
+    <div class="group-head"><h4><span class="dot ok"></span>New probe token for {{ household }}</h4></div>
+    <div class="group-row stack">
+      <div class="gr-sub">Shown once. Only a scrambled copy (a SHA-256 hash) is kept, so copy it now. Any older token for this home has stopped working.</div>
+      <pre class="token-box"><code id="probe-token">{{ token }}</code></pre>
+      <div class="gr-sub">On an always-on computer inside that home:</div>
+      <pre class="token-box"><code>export HOME_PULSE_TOKEN='&lt;the token above&gt;'
+uv run home-pulse probe --hub {{ hub }} --token-env HOME_PULSE_TOKEN</code></pre>
+      <a class="btn-subtle" href="/households">Back to Homes</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

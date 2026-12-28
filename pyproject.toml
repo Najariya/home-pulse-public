@@ -1,0 +1,51 @@
+[project]
+name = "home-pulse"
+version = "0.2.0"
+description = "Private multi-household device health, firmware tracker and warranty/renewal ledger"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+    "httpx>=0.27",
+    "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "httpx2>=2",  # the HTTP client Starlette's test client now expects
+    "ruff>=0.6",
+]
+
+[project.scripts]
+home-pulse = "home_pulse.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/home_pulse"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = [
+    "S101", # asserts are fine in tests and for internal invariants
+    "S603", # subprocess calls use fixed argv lists with validated targets (never shell=True)
+    "S607", # ping/arp are resolved from PATH on purpose (macOS and Linux differ)
+    "S608", # SQL is built only from constant column lists, values are always bound
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests read better with one assertion per line, even when that line is long.
+"tests/*" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

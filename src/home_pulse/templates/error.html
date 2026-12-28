@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ title }} - Home Pulse{% if demo %} (demo){% endif %}</title>
+<script src="/static/theme.js?v={{ ASSET_VERSION }}"></script>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={{ ASSET_VERSION }}">
+<link rel="stylesheet" href="/static/styles.css?v={{ ASSET_VERSION }}">
+</head>
+<body>
+<main class="page page-narrow">
+  {% if demo %}<div class="demo-banner flat" role="note"><b>Synthetic demo.</b> Nothing here is real.</div>{% endif %}
+  <section class="group-panel">
+    <div class="group-head"><h4>{{ title }}</h4></div>
+    {% for message in messages %}
+    <div class="group-row"><div class="gr-main"><div class="gr-sub wrap">{{ message }}</div></div></div>
+    {% endfor %}
+    <div class="group-row">
+      <div class="gr-sub">Use your browser's Back button to return; what you typed is still there.</div>
+      <a class="btn-subtle" href="/">Go to Home</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>
